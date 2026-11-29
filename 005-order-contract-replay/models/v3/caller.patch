@@ -1,0 +1,16 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -93,11 +93,11 @@
+ }
+ 
+ fn note(order: &CustomerOrder) -> Option<String> {
+-    order.order_note()
++    order.handling_note()
+ }
+ 
+ fn update_note(order: &mut CustomerOrder, value: &str) {
+-    order.update_order_note(value);
++    order.update_handling_note(value);
+ }
+ 
+ fn report_query(event: TraceEvent<'_>) {

@@ -1,0 +1,60 @@
+Command: python3 005-order-contract-replay/verify.py --live-generator
+Rust 1.97.1; Python 3.10.12 with tarfile data filter; public TeaQL 8.3.0; task-owned public dependency cache and fresh target/database
+v1 model=3cc336a7485973c8aad6b3e1866490b15503068e29c60e2b33bf63ee0ed63db6 generated=dcd0db6c5bdce01eff465a26dd251dfac1a5c75e473e9f4754c06693ef3c1bfd
+v2 model=99a3e1e8abaddb7382f1c31cc9c51945b337fd502ee674b61c5dee85b259806b generated=5de414b72cf9da85d730f877d224077be55c990dff6f58dfbfa57ae3f8bd087b
+v3 model=724ffcc1776901ec27d247b62869a81fcc7c98cc731f56c4d1d543e1bf010216 generated=594252fe013610fe53e372aba43566ba83e3a0b47f9784e94ac563400c238e93
+PASS live evaluation, field Assist and generation against 20261125.093348
+v1 model=3cc336a7485973c8aad6b3e1866490b15503068e29c60e2b33bf63ee0ed63db6 generated=dcd0db6c5bdce01eff465a26dd251dfac1a5c75e473e9f4754c06693ef3c1bfd
+v2 model=99a3e1e8abaddb7382f1c31cc9c51945b337fd502ee674b61c5dee85b259806b generated=5de414b72cf9da85d730f877d224077be55c990dff6f58dfbfa57ae3f8bd087b
+v3 model=724ffcc1776901ec27d247b62869a81fcc7c98cc731f56c4d1d543e1bf010216 generated=594252fe013610fe53e372aba43566ba83e3a0b47f9784e94ac563400c238e93
+same handwritten caller before and after regeneration 4807700e1d6c0485d098172311027c2e50f2e1831c1e41de8e20d4c156b6945e
+SQL CREATE TABLE IF NOT EXISTS customer_order_data (id INTEGER PRIMARY KEY NOT NULL, order_number VARCHAR(100) NOT NULL, order_note VARCHAR(100), version INTEGER NOT NULL, commerce_platform INTEGER NOT NULL, FOREIGN KEY (commerce_platform) REFERENCES commerce_platform_data (id))
+SQL CREATE UNIQUE INDEX IF NOT EXISTS PK_CUSTOMER_ORDER_DATA_ID_VERSION ON customer_order_data (id, version)
+SQL PRAGMA index_list(customer_order_data)
+SQL PRAGMA foreign_key_list(customer_order_data)
+SQL INSERT INTO customer_order_data (id, order_number, order_note, version, commerce_platform) VALUES (?, ?, ?, ?, ?)
+SQL SELECT id, order_number, order_note, version, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE (id = ?)
+SQL /* Record the initial receiving instruction */ SELECT id, order_number, order_note, version, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE (id = ?) LIMIT 10000
+SQL /* Load the order by its business number */ SELECT id, version, order_number, order_note, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE ((version > ?) AND (order_number = ?)) LIMIT 1
+order=PO-42 note=Use the north loading dock
+columns=['id', 'order_number', 'order_note', 'version', 'commerce_platform'] expected=[('PO-42', 'Use the north loading dock')] actual=[('PO-42', 'Use the north loading dock')]
+ALTER TABLE customer_order_data ADD COLUMN delivery_note TEXT;
+UPDATE customer_order_data SET delivery_note = 'Call receiving on arrival';
+SQL /* Load the order by its business number */ SELECT id, version, order_number, order_note, delivery_note, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE ((version > ?) AND (order_number = ?)) LIMIT 1
+order=PO-42 note=Use the north loading dock
+columns=['id', 'order_number', 'order_note', 'version', 'commerce_platform', 'delivery_note'] expected=[('PO-42', 'Use the north loading dock', 'Call receiving on arrival')] actual=[('PO-42', 'Use the north loading dock', 'Call receiving on arrival')]
+error[E0599]: no method named `order_note` found for reference `&CustomerOrder` in the current scope
+ALTER TABLE customer_order_data RENAME COLUMN order_note TO handling_note;
+SQL /* Load the order by its business number */ SELECT id, version, order_number, handling_note, delivery_note, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE ((version > ?) AND (order_number = ?)) LIMIT 1
+order=PO-42 note=Use the north loading dock
+columns=['id', 'order_number', 'handling_note', 'version', 'commerce_platform', 'delivery_note'] expected=[('PO-42', 'Use the north loading dock', 'Call receiving on arrival')] actual=[('PO-42', 'Use the north loading dock', 'Call receiving on arrival')]
+PASS schema replay: additive compatibility, compile-time rename failure, explicit migration
+v1 model=3cc336a7485973c8aad6b3e1866490b15503068e29c60e2b33bf63ee0ed63db6 generated=dcd0db6c5bdce01eff465a26dd251dfac1a5c75e473e9f4754c06693ef3c1bfd
+local packaged crate sha256=bb38560989510c77fe531efaba4f346d064e9d4d4e5b77891454862e449236f2 internal cargo check passed
+v1 model=3cc336a7485973c8aad6b3e1866490b15503068e29c60e2b33bf63ee0ed63db6 generated=dcd0db6c5bdce01eff465a26dd251dfac1a5c75e473e9f4754c06693ef3c1bfd
+local packaged crate sha256=7289799c1b5b8ec25efdb5dec270176c328e8fcb913cf2652861708f0e17eaaf internal cargo check passed
+error[E0603]: struct `Q` is private
+SQL CREATE TABLE IF NOT EXISTS customer_order_data (id INTEGER PRIMARY KEY NOT NULL, order_number VARCHAR(100) NOT NULL, order_note VARCHAR(100), version INTEGER NOT NULL, commerce_platform INTEGER NOT NULL, FOREIGN KEY (commerce_platform) REFERENCES commerce_platform_data (id))
+SQL CREATE UNIQUE INDEX IF NOT EXISTS PK_CUSTOMER_ORDER_DATA_ID_VERSION ON customer_order_data (id, version)
+SQL PRAGMA index_list(customer_order_data)
+SQL PRAGMA foreign_key_list(customer_order_data)
+SQL INSERT INTO customer_order_data (id, order_number, order_note, version, commerce_platform) VALUES (?, ?, ?, ?, ?)
+SQL SELECT id, order_number, order_note, version, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE (id = ?)
+SQL /* Record the initial receiving instruction */ SELECT id, order_number, order_note, version, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE (id = ?) LIMIT 10000
+SQL /* Load the order by its business number */ SELECT id, version, order_number, order_note, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE ((version > ?) AND (order_number = ?)) LIMIT 1
+order=PO-42 note=Use the north loading dock
+SQL /* Load the order by its business number */ SELECT id, version, order_number, order_note, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE ((version > ?) AND (order_number = ?)) LIMIT 1
+order=PO-42 note=Use the north loading dock
+SQL /* Load the order by its business number */ SELECT id, version, order_number, order_note, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE ((version > ?) AND (order_number = ?)) LIMIT 1
+order=PO-42 note=Use the north loading dock
+SQL /* Change the receiving dock */ SELECT id, order_number, order_note, version, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE (id = ?) LIMIT 10000
+SQL UPDATE customer_order_data SET order_note = ?, version = ? WHERE id = ? AND version = ?
+SQL SELECT id, order_number, order_note, version, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE (id = ?)
+SQL /* Change the receiving dock */ SELECT id, order_number, order_note, version, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE (id = ?) LIMIT 10000
+SQL /* Reject a stale receiving instruction */ SELECT id, order_number, order_note, version, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE (id = ?) LIMIT 10000
+SQL UPDATE customer_order_data SET order_note = ?, version = ? WHERE id = ? AND version = ?
+stale version rejected
+SQL /* Load the order by its business number */ SELECT id, version, order_number, order_note, commerce_platform AS commerce_platform_id FROM customer_order_data WHERE ((version > ?) AND (order_number = ?)) LIMIT 1
+order=PO-42 note=Use the west loading dock
+columns=['id', 'order_number', 'order_note', 'version', 'commerce_platform'] expected=[('PO-42', 'Use the west loading dock', 2)] actual=[('PO-42', 'Use the west loading dock', 2)]
+PASS installed consumer: documented root import, audited edit, stale version rejection
