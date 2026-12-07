@@ -1,0 +1,12 @@
+[package]
+name = "order-contract-replay-app"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+order-contract-replay-core = { path = "../rust-lib-core/lib" }
+rusqlite = { version = "=0.41.1", features = ["bundled", "trace"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

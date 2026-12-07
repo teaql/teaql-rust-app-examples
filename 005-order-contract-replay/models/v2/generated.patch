@@ -1,0 +1,524 @@
+diff --git a/lib/src/customer_order/checker.rs b/lib/src/customer_order/checker.rs
+index b7ed572..e8f20ed 100644
+--- a/lib/src/customer_order/checker.rs
++++ b/lib/src/customer_order/checker.rs
+@@ -184,6 +184,16 @@ where
+             );
+         }
+ 
++        if status.is_update() && !entity.is_loaded("delivery_note") {
++            results.push(
++                teaql_runtime::CheckResult::new(
++                    teaql_runtime::CheckRule::InvalidType,
++                    location.clone().member("delivery_note"),
++                )
++                .with_message("Mutation requires a fully loaded entity"),
++            );
++        }
++
+         if status.is_update() && !entity.is_loaded("commerce_platform_id") {
+             results.push(
+                 teaql_runtime::CheckResult::new(
+@@ -240,6 +250,13 @@ where
+             }
+         }
+ 
++        if let Some(teaql_core::Value::Text(value)) = values.get("delivery_note") {
++            let length = value.chars().count() as u64;
++            if length > 100_u64 {
++                results.push(teaql_runtime::CheckResult::max_str(location.clone().member("delivery_note"), 100_u64, value.clone()));
++            }
++        }
++
+ 
+ 
+     }
+diff --git a/lib/src/customer_order/entity.rs b/lib/src/customer_order/entity.rs
+index bd36745..c1fac02 100644
+--- a/lib/src/customer_order/entity.rs
++++ b/lib/src/customer_order/entity.rs
+@@ -26,6 +26,10 @@ pub struct CustomerOrder {
+ // @source model.xml:4
+ #[teaql(max_length = 100)]
+     order_note: Option<String>,
++
++// @source model.xml:4
++#[teaql(max_length = 100)]
++    delivery_note: Option<String>,
+ #[teaql(version)]
+     version: i64,
+ // @source model.xml:4
+@@ -71,12 +75,21 @@ impl CustomerOrder {
+         reference: false,
+     };
+     #[allow(non_upper_case_globals)]
++    pub(crate) const __TEAQL_FIELD_delivery_note: crate::GeneratedField = crate::GeneratedField {
++        model_key: "delivery_note",
++        query_key: "delivery_note",
++        member_name: "delivery_note",
++        column_name: "delivery_note",
++        load_index: 3,
++        reference: false,
++    };
++    #[allow(non_upper_case_globals)]
+     pub(crate) const __TEAQL_FIELD_commerce_platform: crate::GeneratedField = crate::GeneratedField {
+         model_key: "commerce_platform",
+         query_key: "commerce_platform_id",
+         member_name: "commerce_platform_id",
+         column_name: "commerce_platform",
+-        load_index: 3,
++        load_index: 4,
+         reference: true,
+     };
+     #[allow(non_upper_case_globals)]
+@@ -85,7 +98,7 @@ impl CustomerOrder {
+         query_key: "version",
+         member_name: "version",
+         column_name: "version",
+-        load_index: 4,
++        load_index: 5,
+         reference: false,
+     };
+ 
+@@ -99,11 +112,12 @@ impl CustomerOrder {
+     }
+ 
+     // Framework metadata: complete fixed layout, including overflow slots.
+-    pub const __TEAQL_FIELD_LAYOUT_REVISION: &'static str = "9dcc79a35bd30b236b1b86c97db4d6f60d9ddf70702e6ecc4ab8c277984d11ea";
++    pub const __TEAQL_FIELD_LAYOUT_REVISION: &'static str = "8637f322c61473c7b56bced2417e7d2aefe844ba2ed3be83a8dbf75b0ed2b655";
+     pub const __TEAQL_FIXED_FIELD_INDEXES: &'static [(&'static str, usize)] = &[
+         (Self::__TEAQL_FIELD_id.model_key, Self::__TEAQL_FIELD_id.load_index),
+         (Self::__TEAQL_FIELD_order_number.model_key, Self::__TEAQL_FIELD_order_number.load_index),
+         (Self::__TEAQL_FIELD_order_note.model_key, Self::__TEAQL_FIELD_order_note.load_index),
++        (Self::__TEAQL_FIELD_delivery_note.model_key, Self::__TEAQL_FIELD_delivery_note.load_index),
+         (Self::__TEAQL_FIELD_commerce_platform.model_key, Self::__TEAQL_FIELD_commerce_platform.load_index),
+         (Self::__TEAQL_FIELD_version.model_key, Self::__TEAQL_FIELD_version.load_index),
+     ];
+@@ -123,6 +137,11 @@ impl CustomerOrder {
+             Self::__TEAQL_FIELD_order_note.member_name,
+             Self::__TEAQL_FIELD_order_note.column_name,
+         ),
++        (
++            Self::__TEAQL_FIELD_delivery_note.model_key,
++            Self::__TEAQL_FIELD_delivery_note.member_name,
++            Self::__TEAQL_FIELD_delivery_note.column_name,
++        ),
+         (
+             Self::__TEAQL_FIELD_commerce_platform.model_key,
+             Self::__TEAQL_FIELD_commerce_platform.member_name,
+@@ -144,6 +163,7 @@ impl CustomerOrder {
+             id: 0_u64,
+             order_number: String::new(),
+             order_note: None,
++            delivery_note: None,
+             version: 0_i64,
+             commerce_platform_id: 0_u64,
+             commerce_platform: None,
+@@ -245,6 +265,32 @@ impl CustomerOrder {
+                 }}
+ 
+ 
++    pub fn delivery_note(&self) -> Option<String> {
++        self.delivery_note.clone()
++    }
++
++    pub fn update_delivery_note(&mut self, value: impl Into<teaql_core::Value>) -> &mut Self {
++        let value = value.into();
++        self.delivery_note = if matches!(value, teaql_core::Value::Null) { None } else { value.try_text().map(|value| value.trim().to_owned()).map(Some).unwrap_or_else(|| self.delivery_note.clone()) };
++        self.set_generated_field(Self::__TEAQL_FIELD_delivery_note, value);
++        self
++    }
++
++    pub fn changed_delivery_note(&self) -> Option<teaql_core::Value> {
++        self.generated_change(Self::__TEAQL_FIELD_delivery_note)
++    }
++
++    pub fn eval_delivery_note(&self) -> teaql_core::eval::EvalResult<Option<String>> {
++        if !self.is_loaded(Self::__TEAQL_FIELD_delivery_note.query_key) {
++                    teaql_core::eval::EvalResult::NotLoaded { failed_node: Self::__TEAQL_FIELD_delivery_note.query_key.to_string(), attempted_path: Self::__TEAQL_FIELD_delivery_note.query_key.to_string() }
++                } else {
++                    match &self.delivery_note {
++                        Some(v) => teaql_core::eval::EvalResult::Value(Some(v.clone())),
++                        None => teaql_core::eval::EvalResult::Null,
++                    }
++                }}
++
++
+     pub fn version(&self) -> i64 {
+         self.changed_version().and_then(|value| value.try_i64()).unwrap_or(self.version)
+     }
+diff --git a/lib/src/customer_order/expression.rs b/lib/src/customer_order/expression.rs
+index b6a7466..439afc9 100644
+--- a/lib/src/customer_order/expression.rs
++++ b/lib/src/customer_order/expression.rs
+@@ -53,6 +53,11 @@ impl<'a> CustomerOrderExpression<'a> {
+         crate::ValueExpression::new(next, self.root_desc.clone()).with_path(self.path.member_as("order_note", "get_order_note"))
+     }
+ 
++    pub fn get_delivery_note(self) -> crate::ValueExpression<'a, Option<String>> {
++        let next = self.result.and_then("delivery_note", |entity| entity.eval_delivery_note());
++        crate::ValueExpression::new(next, self.root_desc.clone()).with_path(self.path.member_as("delivery_note", "get_delivery_note"))
++    }
++
+     pub fn get_version(self) -> crate::ValueExpression<'a, i64> {
+         let next = self.result.and_then("version", |entity| entity.eval_version());
+         crate::ValueExpression::new(next, self.root_desc.clone()).with_path(self.path.member_as("version", "get_version"))
+diff --git a/lib/src/customer_order/request.rs b/lib/src/customer_order/request.rs
+index 28ae307..52bad46 100644
+--- a/lib/src/customer_order/request.rs
++++ b/lib/src/customer_order/request.rs
+@@ -550,6 +550,7 @@ impl<R> CustomerOrderRequest<R> {
+             "id" => Some(crate::CustomerOrder::__TEAQL_FIELD_id.query_key),
+             "order_number" => Some(crate::CustomerOrder::__TEAQL_FIELD_order_number.query_key),
+             "order_note" => Some(crate::CustomerOrder::__TEAQL_FIELD_order_note.query_key),
++            "delivery_note" => Some(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key),
+             "version" => Some(crate::CustomerOrder::__TEAQL_FIELD_version.query_key),
+             "commerce_platform" | "commerce_platform_id" => Some(crate::CustomerOrder::__TEAQL_FIELD_commerce_platform.query_key),
+             _ => None,
+@@ -697,6 +698,7 @@ impl<R> CustomerOrderRequest<R> {
+         self.query = self.query.project(crate::CustomerOrder::__TEAQL_FIELD_id.query_key);
+         self.query = self.query.project(crate::CustomerOrder::__TEAQL_FIELD_order_number.query_key);
+         self.query = self.query.project(crate::CustomerOrder::__TEAQL_FIELD_order_note.query_key);
++        self.query = self.query.project(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key);
+         self.query = self.query.project(crate::CustomerOrder::__TEAQL_FIELD_version.query_key);
+         self.query = self.query.project(crate::CustomerOrder::__TEAQL_FIELD_commerce_platform.query_key);
+         self.__synced()
+@@ -1562,6 +1564,278 @@ impl<R> CustomerOrderRequest<R> {
+         self.__synced()
+     }
+ 
++
++    pub fn select_delivery_note(mut self) -> Self {
++        self.query = self.query.project(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key);
++        self.__synced()
++    }
++
++    pub fn project_delivery_note(self) -> Self {
++        self.select_delivery_note()
++    }
++
++    pub fn select_delivery_note_raw(self, raw_sql_segment: impl Into<String>) -> Self {
++        self.select_delivery_note_unsafe_raw(UnsafeRawSqlSegment::trusted(raw_sql_segment))
++    }
++
++    pub fn select_delivery_note_unsafe_raw(mut self, raw_sql_segment: UnsafeRawSqlSegment) -> Self {
++        self.query_options
++            .raw_projections
++            .push(RawProjection::new(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, raw_sql_segment));
++        self.__synced()
++    }
++
++    pub fn group_by_delivery_note(self) -> Self {
++        self.group_by(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key)
++    }
++
++    pub fn group_by_delivery_note_as(self, alias: impl Into<String>) -> Self {
++        let mut request = self;
++        request.query = request.query.group_by_expr(alias, Expr::column(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key));
++        request.__synced()
++    }
++
++    pub fn group_by_delivery_note_with_function(
++        self,
++        alias: impl Into<String>,
++        function: teaql_core::ExprFunction,
++    ) -> Self {
++        let mut request = self;
++        request.query = request.query.group_by_expr(alias,
++            Expr::function(function, vec![Expr::column(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key)]));
++        request.__synced()
++    }
++
++    pub fn count_delivery_note(self) -> Self {
++        self.count_delivery_note_as("delivery_note_count")
++    }
++
++    pub fn count_delivery_note_as(self, alias: impl Into<String>) -> Self {
++        self.aggregate_count_field(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, alias)
++    }
++    pub fn count_distinct_delivery_note(self) -> Self {
++        self.count_distinct_delivery_note_as("delivery_note_distinct_count")
++    }
++
++    pub fn count_distinct_delivery_note_as(self, alias: impl Into<String>) -> Self {
++        self.aggregate_with_function(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, alias, AggregateFunction::CountDistinct)
++    }
++
++    pub fn sum_delivery_note(self) -> Self {
++        self.sum_delivery_note_as("sum_delivery_note")
++    }
++
++    pub fn sum_delivery_note_as(self, alias: impl Into<String>) -> Self {
++        self.aggregate_sum(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, alias)
++    }
++
++    pub fn avg_delivery_note(self) -> Self {
++        self.avg_delivery_note_as("avg_delivery_note")
++    }
++
++    pub fn avg_delivery_note_as(self, alias: impl Into<String>) -> Self {
++        self.aggregate_avg(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, alias)
++    }
++
++    pub fn min_delivery_note(self) -> Self {
++        self.min_delivery_note_as("min_delivery_note")
++    }
++
++    pub fn min_delivery_note_as(self, alias: impl Into<String>) -> Self {
++        self.aggregate_min(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, alias)
++    }
++
++    pub fn max_delivery_note(self) -> Self {
++        self.max_delivery_note_as("max_delivery_note")
++    }
++
++    pub fn max_delivery_note_as(self, alias: impl Into<String>) -> Self {
++        self.aggregate_max(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, alias)
++    }
++
++    pub fn unselect_delivery_note(mut self) -> Self {
++        self.query.projection.retain(|field| field != crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key);
++        self.query_options.raw_projections.retain(|projection| projection.property_name != crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key);
++        self.__synced()
++    }
++
++
++    pub fn with_delivery_note(
++        mut self,
++        operator: FieldOperator,
++        values: impl IntoIterator<Item = impl Into<teaql_core::Value>>,
++    ) -> Self {
++        self.query = self.query.and_filter(field_operator_expr(
++            crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key,
++            operator,
++            values.into_iter().map(Into::into).collect(),
++        ));
++        self.__synced()
++    }
++
++    pub fn create_delivery_note_criteria(
++        operator: FieldOperator,
++        values: impl IntoIterator<Item = impl Into<teaql_core::Value>>,
++    ) -> Expr {
++        field_operator_expr(
++            crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key,
++            operator,
++            values.into_iter().map(Into::into).collect(),
++        )
++    }
++
++    pub fn with_delivery_note_is(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::eq(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++
++
++    pub fn with_delivery_note_is_not(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::ne(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_greater_than(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::gt(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_greater_than_or_equal_to(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::gte(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_less_than(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::lt(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_less_than_or_equal_to(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::lte(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_between(
++        mut self,
++        lower: impl Into<teaql_core::Value>,
++        upper: impl Into<teaql_core::Value>,
++    ) -> Self {
++        self.query = self.query.and_filter(Expr::between(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, lower, upper));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_between_range<T>(mut self, range: DateRange<T>) -> Self
++    where
++        T: Into<teaql_core::Value>,
++    {
++        self.query = self.query.and_filter(Expr::between(
++            crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key,
++            range.start,
++            range.end,
++        ));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_in(
++        mut self,
++        values: impl IntoIterator<Item = impl Into<teaql_core::Value>>,
++    ) -> Self {
++        self.query = self.query.and_filter(Expr::in_list(
++            crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key,
++            values.into_iter().map(Into::into),
++        ));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_not_in(
++        mut self,
++        values: impl IntoIterator<Item = impl Into<teaql_core::Value>>,
++    ) -> Self {
++        self.query = self.query.and_filter(Expr::not_in_list(
++            crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key,
++            values.into_iter().map(Into::into),
++        ));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_containing(mut self, value: impl Into<String>) -> Self {
++        self.query = self.query.and_filter(Expr::contain(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_not_containing(mut self, value: impl Into<String>) -> Self {
++        self.query = self.query.and_filter(Expr::not_contain(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_starting_with(mut self, value: impl Into<String>) -> Self {
++        self.query = self.query.and_filter(Expr::begin_with(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_not_starting_with(mut self, value: impl Into<String>) -> Self {
++        self.query = self.query.and_filter(Expr::not_begin_with(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_ending_with(mut self, value: impl Into<String>) -> Self {
++        self.query = self.query.and_filter(Expr::end_with(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_not_ending_with(mut self, value: impl Into<String>) -> Self {
++        self.query = self.query.and_filter(Expr::not_end_with(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_sounding_like(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::sound_like(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++    pub fn with_delivery_note_before(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::lt(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_after(mut self, value: impl Into<teaql_core::Value>) -> Self {
++        self.query = self.query.and_filter(Expr::gt(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key, value));
++        self.__synced()
++    }
++
++    pub fn with_delivery_note_is_unknown(mut self) -> Self {
++        self.query = self.query.and_filter(Expr::is_null(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key));
++        self.__synced()
++    }
++
++
++
++    pub fn with_delivery_note_is_known(mut self) -> Self {
++        self.query = self.query.and_filter(Expr::is_not_null(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key));
++        self.__synced()
++    }
++
++
++    pub fn order_by_delivery_note_asc(mut self) -> Self {
++        self.query = self.query.order_asc(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key);
++        self.__synced()
++    }
++
++    pub fn order_by_delivery_note_desc(mut self) -> Self {
++        self.query = self.query.order_desc(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key);
++        self.__synced()
++    }
++
++    pub fn order_by_delivery_note_asc_using_gbk(mut self) -> Self {
++        self.query = self.query.order_gbk_asc(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key);
++        self.__synced()
++    }
++
++    pub fn order_by_delivery_note_desc_using_gbk(mut self) -> Self {
++        self.query = self.query.order_gbk_desc(crate::CustomerOrder::__TEAQL_FIELD_delivery_note.query_key);
++        self.__synced()
++    }
++
+     pub fn group_by_version(self) -> Self {
+         self.group_by(crate::CustomerOrder::__TEAQL_FIELD_version.query_key)
+     }
+diff --git a/lib/src/runtime.rs b/lib/src/runtime.rs
+index 53fd2d1..c0d40cd 100644
+--- a/lib/src/runtime.rs
++++ b/lib/src/runtime.rs
+@@ -340,6 +340,7 @@ pub fn generated_wire_field_mappings() -> std::collections::BTreeMap<String, std
+             ("id".to_owned(), "id".to_owned()),
+             ("order_number".to_owned(), "orderNumber".to_owned()),
+             ("order_note".to_owned(), "orderNote".to_owned()),
++            ("delivery_note".to_owned(), "deliveryNote".to_owned()),
+             ("commerce_platform".to_owned(), "commercePlatform".to_owned()),
+             ("version".to_owned(), "version".to_owned())
+         ]))
+@@ -366,6 +367,7 @@ pub fn generated_entity_json_model() -> &'static teaql_runtime::entity_json::Mod
+             Field::new("id", "id", Kind::Id).nullable(false),
+             Field::new("order_number", "order_number", Kind::Text).nullable(false),
+             Field::new("order_note", "order_note", Kind::Text).nullable(true),
++            Field::new("delivery_note", "delivery_note", Kind::Text).nullable(true),
+             Field::new("commerce_platform", "commerce_platform_id", Kind::Reference { target: "CommercePlatform".to_owned(), detail_key: "commerce_platform".to_owned() }).nullable(false),
+             Field::new("version", "version", Kind::Version).nullable(false),
+         ])
+@@ -379,7 +381,7 @@ pub fn generated_json_field_naming_profile() -> teaql_runtime::JsonFieldNamingPr
+ fn generated_checker_presentation() -> std::sync::Arc<teaql_runtime::checker_messages::CheckerPresentationModel> {
+     static MODEL: std::sync::OnceLock<std::sync::Arc<teaql_runtime::checker_messages::CheckerPresentationModel>> = std::sync::OnceLock::new();
+     MODEL.get_or_init(|| std::sync::Arc::new(
+-        teaql_runtime::checker_messages::CheckerPresentationModel::from_json("{\"schema\":\"teaql.checker-model/v1\",\"revision\":\"sha256:0ed0f9b9b5f2513288814d8e57a421ecdb099819e076945130ab7d2ba0197b36\",\"entities\":{\"CommercePlatform\":{\"labels\":{\"en\":\"commerce platform\"},\"fields\":[{\"name\":\"customer_order_list\",\"targetType\":\"CustomerOrder\",\"labels\":{\"en\":\"customer order\"},\"aliases\":[\"CustomerOrderList\",\"customerOrderList\"]},{\"name\":\"id\",\"labels\":{\"en\":\"id\"},\"aliases\":[\"Id\"]},{\"name\":\"name\",\"labels\":{\"en\":\"name\"},\"aliases\":[\"Name\"]},{\"name\":\"version\",\"labels\":{\"en\":\"version\"},\"aliases\":[\"Version\"]}]},\"CustomerOrder\":{\"labels\":{\"en\":\"customer order\"},\"fields\":[{\"name\":\"commerce_platform\",\"targetType\":\"CommercePlatform\",\"labels\":{\"en\":\"commerce platform\"},\"aliases\":[\"CommercePlatform\",\"commercePlatform\"]},{\"name\":\"id\",\"labels\":{\"en\":\"id\"},\"aliases\":[\"Id\"]},{\"name\":\"order_note\",\"labels\":{\"en\":\"order note\"},\"aliases\":[\"OrderNote\",\"orderNote\"]},{\"name\":\"order_number\",\"labels\":{\"en\":\"order number\"},\"aliases\":[\"OrderNumber\",\"orderNumber\"]},{\"name\":\"version\",\"labels\":{\"en\":\"version\"},\"aliases\":[\"Version\"]}]}}}")
++        teaql_runtime::checker_messages::CheckerPresentationModel::from_json("{\"schema\":\"teaql.checker-model/v1\",\"revision\":\"sha256:6458bfd7c4b30f83ea1c52209cabaad4b95a2ed3aa537ea1399a77c614baf9a6\",\"entities\":{\"CommercePlatform\":{\"labels\":{\"en\":\"commerce platform\"},\"fields\":[{\"name\":\"customer_order_list\",\"targetType\":\"CustomerOrder\",\"labels\":{\"en\":\"customer order\"},\"aliases\":[\"CustomerOrderList\",\"customerOrderList\"]},{\"name\":\"id\",\"labels\":{\"en\":\"id\"},\"aliases\":[\"Id\"]},{\"name\":\"name\",\"labels\":{\"en\":\"name\"},\"aliases\":[\"Name\"]},{\"name\":\"version\",\"labels\":{\"en\":\"version\"},\"aliases\":[\"Version\"]}]},\"CustomerOrder\":{\"labels\":{\"en\":\"customer order\"},\"fields\":[{\"name\":\"commerce_platform\",\"targetType\":\"CommercePlatform\",\"labels\":{\"en\":\"commerce platform\"},\"aliases\":[\"CommercePlatform\",\"commercePlatform\"]},{\"name\":\"delivery_note\",\"labels\":{\"en\":\"delivery note\"},\"aliases\":[\"DeliveryNote\",\"deliveryNote\"]},{\"name\":\"id\",\"labels\":{\"en\":\"id\"},\"aliases\":[\"Id\"]},{\"name\":\"order_note\",\"labels\":{\"en\":\"order note\"},\"aliases\":[\"OrderNote\",\"orderNote\"]},{\"name\":\"order_number\",\"labels\":{\"en\":\"order number\"},\"aliases\":[\"OrderNumber\",\"orderNumber\"]},{\"name\":\"version\",\"labels\":{\"en\":\"version\"},\"aliases\":[\"Version\"]}]}}}")
+             .expect("Invalid generated Checker presentation metadata")
+     )).clone()
+ }
+diff --git a/lib/src/sample_data.rs b/lib/src/sample_data.rs
+index ece4eec..0135bbe 100644
+--- a/lib/src/sample_data.rs
++++ b/lib/src/sample_data.rs
+@@ -218,6 +218,8 @@ where
+ 
+                 entity.update_order_note(format!("{} {}", "Check loading dock", i + 1));
+ 
++                entity.update_delivery_note(format!("{} {}", "Call on arrival", i + 1));
++
+ 
+ 
+ entity.audit_as("Init Sample Data").save(context).await.map_err(SampleDataError::from_display)?;
+diff --git a/teaql/checker-model.json b/teaql/checker-model.json
+index 7a360c0..d6871bd 100644
+--- a/teaql/checker-model.json
++++ b/teaql/checker-model.json
+@@ -1 +1 @@
+-{"schema":"teaql.checker-model/v1","revision":"sha256:0ed0f9b9b5f2513288814d8e57a421ecdb099819e076945130ab7d2ba0197b36","entities":{"CommercePlatform":{"labels":{"en":"commerce platform"},"fields":[{"name":"customer_order_list","targetType":"CustomerOrder","labels":{"en":"customer order"},"aliases":["CustomerOrderList","customerOrderList"]},{"name":"id","labels":{"en":"id"},"aliases":["Id"]},{"name":"name","labels":{"en":"name"},"aliases":["Name"]},{"name":"version","labels":{"en":"version"},"aliases":["Version"]}]},"CustomerOrder":{"labels":{"en":"customer order"},"fields":[{"name":"commerce_platform","targetType":"CommercePlatform","labels":{"en":"commerce platform"},"aliases":["CommercePlatform","commercePlatform"]},{"name":"id","labels":{"en":"id"},"aliases":["Id"]},{"name":"order_note","labels":{"en":"order note"},"aliases":["OrderNote","orderNote"]},{"name":"order_number","labels":{"en":"order number"},"aliases":["OrderNumber","orderNumber"]},{"name":"version","labels":{"en":"version"},"aliases":["Version"]}]}}}
+\ No newline at end of file
++{"schema":"teaql.checker-model/v1","revision":"sha256:6458bfd7c4b30f83ea1c52209cabaad4b95a2ed3aa537ea1399a77c614baf9a6","entities":{"CommercePlatform":{"labels":{"en":"commerce platform"},"fields":[{"name":"customer_order_list","targetType":"CustomerOrder","labels":{"en":"customer order"},"aliases":["CustomerOrderList","customerOrderList"]},{"name":"id","labels":{"en":"id"},"aliases":["Id"]},{"name":"name","labels":{"en":"name"},"aliases":["Name"]},{"name":"version","labels":{"en":"version"},"aliases":["Version"]}]},"CustomerOrder":{"labels":{"en":"customer order"},"fields":[{"name":"commerce_platform","targetType":"CommercePlatform","labels":{"en":"commerce platform"},"aliases":["CommercePlatform","commercePlatform"]},{"name":"delivery_note","labels":{"en":"delivery note"},"aliases":["DeliveryNote","deliveryNote"]},{"name":"id","labels":{"en":"id"},"aliases":["Id"]},{"name":"order_note","labels":{"en":"order note"},"aliases":["OrderNote","orderNote"]},{"name":"order_number","labels":{"en":"order number"},"aliases":["OrderNumber","orderNumber"]},{"name":"version","labels":{"en":"version"},"aliases":["Version"]}]}}}
+\ No newline at end of file
+diff --git a/teaql/model-provenance.json b/teaql/model-provenance.json
+index 2d4a0eb..4e4a8c1 100644
+--- a/teaql/model-provenance.json
++++ b/teaql/model-provenance.json
+@@ -1 +1 @@
+-{"schemaVersion":1,"modelUuid":null,"revisionHash":"sha256:6c90fd1d88cfaacf1c98dac89819d9d130ccd53251d264fca4e28613df7a77f5","generatorVersion":"2940d69e"}
+\ No newline at end of file
++{"schemaVersion":1,"modelUuid":null,"revisionHash":"sha256:c36ae7203d8d120c173ce3488e51279b50f84f34de55d9a3b82eeb25769be2dd","generatorVersion":"2940d69e"}
+\ No newline at end of file

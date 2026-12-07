@@ -20,6 +20,10 @@ An example demonstrating how to query the underlying Linux system (`/proc` files
 - **Tech Stack**: Rust, TeaQL Core, `teaql-provider-linux`, `ratatui`.
 - **Highlights**: Demonstrates the expressive `Q::` (Query) and `E::` (Expression) APIs to query system processes natively.
 
+### 5. [Order contract replay](./005-order-contract-replay)
+Replay an additive model change and a breaking rename, then exercise a generated
+crate from an independent consumer against SQLite.
+
 ---
 
 *Each directory contains its own `README.md` with detailed instructions on how to run and explore the example.*

@@ -1,0 +1,54 @@
+{
+  "generator": {
+    "serverVersion": "20261125.093348",
+    "sourceCommit": "2940d69e8cc4c683970ec7241db4b698ad042efa",
+    "target": "rust-lib-core"
+  },
+  "runtime": {
+    "registry": "crates.io",
+    "version": "8.3.0",
+    "provider": "teaql-provider-sqlite"
+  },
+  "toolchain": "1.97.1",
+  "revisions": {
+    "v1": {
+      "modelSha256": "3cc336a7485973c8aad6b3e1866490b15503068e29c60e2b33bf63ee0ed63db6",
+      "generatedTreeSha256": "dcd0db6c5bdce01eff465a26dd251dfac1a5c75e473e9f4754c06693ef3c1bfd",
+      "evaluation": {
+        "errors": 0,
+        "warnings": 3,
+        "suggestions": 0
+      },
+      "fieldAssist": {
+        "target": "rust-assist-query/customer_order.order_note",
+        "sha256": "c306f96a51520a431e69152b16cf52ea0176e9b4f404b7e72a1ca766bdf04306"
+      }
+    },
+    "v2": {
+      "modelSha256": "99a3e1e8abaddb7382f1c31cc9c51945b337fd502ee674b61c5dee85b259806b",
+      "generatedTreeSha256": "5de414b72cf9da85d730f877d224077be55c990dff6f58dfbfa57ae3f8bd087b",
+      "evaluation": {
+        "errors": 0,
+        "warnings": 3,
+        "suggestions": 0
+      },
+      "fieldAssist": {
+        "target": "rust-assist-query/customer_order.delivery_note",
+        "sha256": "bf82357bb5d524d04f8052ff39d87bd23f9334b42ffc4b2b1e7908ac8fa4365a"
+      }
+    },
+    "v3": {
+      "modelSha256": "724ffcc1776901ec27d247b62869a81fcc7c98cc731f56c4d1d543e1bf010216",
+      "generatedTreeSha256": "594252fe013610fe53e372aba43566ba83e3a0b47f9784e94ac563400c238e93",
+      "evaluation": {
+        "errors": 0,
+        "warnings": 3,
+        "suggestions": 0
+      },
+      "fieldAssist": {
+        "target": "rust-assist-query/customer_order.handling_note",
+        "sha256": "14b2cf68d9436eb2be29ef146f08e4da91408e2ad65a0d4251d005bd446ba45f"
+      }
+    }
+  }
+}

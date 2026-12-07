@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root name="order-contract-replay" org="teaql" data_service="sqlite">
+  <commerce_platform name="Cedar"/>
+  <customer_order order_number="PO-42" order_note="Check loading dock?" delivery_note="Call on arrival?" commerce_platform="commerce_platform()"/>
+</root>
